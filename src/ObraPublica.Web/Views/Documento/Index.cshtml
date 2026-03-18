@@ -1,0 +1,223 @@
+@model DocumentoListadoViewModel
+@{
+    ViewData["Title"] = "Documentos";
+    var rolUsuario = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value;
+    var puedeEditar = rolUsuario == "Administrador" || rolUsuario == "Operador";
+    var puedeEliminar = rolUsuario == "Administrador";
+    var totalDocs = Model.Paginado.TotalRegistros;
+    var vencidos = Model.Documentos.Count(d => d.EstaVencido);
+}
+
+@if (TempData["Mensaje"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle me-1"></i> @TempData["Mensaje"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-0"><i class="bi bi-folder2-open me-2"></i>Documentos de Obra</h3>
+        <small class="text-muted">Gestión de documentación asociada a obras públicas</small>
+    </div>
+    @if (puedeEditar)
+    {
+        <a asp-action="Crear" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i> Nuevo Documento
+        </a>
+    }
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card shadow-sm stat-card border-start border-primary border-4">
+            <div class="card-body py-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-muted small text-uppercase">Total documentos</div>
+                        <div class="fs-4 fw-bold">@totalDocs</div>
+                    </div>
+                    <i class="bi bi-file-earmark-text text-primary" style="font-size: 2rem; opacity: 0.5;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm stat-card border-start border-danger border-4">
+            <div class="card-body py-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-muted small text-uppercase">Vencidos (esta página)</div>
+                        <div class="fs-4 fw-bold text-danger">@vencidos</div>
+                    </div>
+                    <i class="bi bi-exclamation-triangle text-danger" style="font-size: 2rem; opacity: 0.5;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm stat-card border-start border-success border-4">
+            <div class="card-body py-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-muted small text-uppercase">Página</div>
+                        <div class="fs-4 fw-bold">@Model.Paginado.PaginaActual / @Math.Max(Model.Paginado.TotalPaginas, 1)</div>
+                    </div>
+                    <i class="bi bi-journal-bookmark text-success" style="font-size: 2rem; opacity: 0.5;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm filtro-card mb-4">
+    <div class="card-body py-3">
+        <form method="get">
+            <div class="row g-2 align-items-center">
+                <div class="col-auto">
+                    <i class="bi bi-funnel text-muted"></i>
+                </div>
+                <div class="col-auto">
+                    <label class="form-label mb-0 fw-bold small">Filtrar por obra</label>
+                </div>
+                <div class="col-md-4">
+                    <select name="obraId" class="form-select form-select-sm" onchange="this.form.submit()">
+                        <option value="">Todas las obras</option>
+                        @foreach (var obra in Model.Obras)
+                        {
+                            <option value="@obra.Value"
+                                    selected="@(Model.ObraIdFiltro?.ToString() == obra.Value)">
+                                @obra.Text
+                            </option>
+                        }
+                    </select>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+<div class="table-responsive">
+    <table class="table table-hover mb-0">
+        <thead style="background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); color: white;">
+            <tr>
+                <th>Nombre</th>
+                <th>Tipo</th>
+                <th>Obra</th>
+                <th>Fecha Carga</th>
+                <th>Vencimiento</th>
+                <th>Estado</th>
+                <th>Cargado por</th>
+                @if (puedeEditar)
+                {
+                    <th>Acciones</th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var doc in Model.Documentos)
+            {
+                <tr class="@(doc.EstaVencido ? "documento-vencido" : "")">
+                    <td class="fw-semibold">@doc.Nombre</td>
+                    <td><span class="badge bg-light text-dark border">@doc.TipoDocumento.Nombre</span></td>
+                    <td>@doc.Obra.Nombre</td>
+                    <td>@doc.FechaCarga.ToString("dd/MM/yyyy")</td>
+                    <td>@(doc.FechaVencimiento?.ToString("dd/MM/yyyy") ?? "-")</td>
+                    <td>
+                        @if (doc.EstaVencido)
+                        {
+                            <span class="badge bg-danger">Vencido</span>
+                        }
+                        else if (doc.FechaVencimiento.HasValue)
+                        {
+                            <span class="badge bg-success">Vigente</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">Sin vencimiento</span>
+                        }
+                    </td>
+                    <td>@doc.UsuarioCarga.NombreCompleto</td>
+                    @if (puedeEditar)
+                    {
+                        <td>
+                            <a asp-action="Editar" asp-route-id="@doc.Id"
+                               class="btn btn-sm btn-outline-warning">
+                                <i class="bi bi-pencil"></i> Editar
+                            </a>
+                            @if (puedeEliminar)
+                            {
+                                <form asp-action="Eliminar" asp-route-id="@doc.Id"
+                                      method="post" class="d-inline"
+                                      onsubmit="return confirm('¿Eliminar este documento?')">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            }
+                        </td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+</div>
+
+@if (!Model.Documentos.Any())
+{
+    <div class="text-center py-5">
+        <i class="bi bi-inbox text-muted" style="font-size: 3rem;"></i>
+        <p class="text-muted mt-2">No hay documentos cargados.</p>
+        @if (puedeEditar)
+        {
+            <a asp-action="Crear" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-plus-lg me-1"></i> Cargar primer documento
+            </a>
+        }
+    </div>
+}
+
+@if (Model.Paginado.TotalPaginas > 1)
+{
+    <div class="d-flex justify-content-between align-items-center mt-3">
+        <small class="text-muted">
+            Mostrando página @Model.Paginado.PaginaActual de @Model.Paginado.TotalPaginas
+            (@Model.Paginado.TotalRegistros registros)
+        </small>
+        <nav>
+            <ul class="pagination mb-0">
+                <li class="page-item @(!Model.Paginado.TienePaginaAnterior ? "disabled" : "")">
+                    <a class="page-link"
+                       asp-action="Index"
+                       asp-route-obraId="@Model.ObraIdFiltro"
+                       asp-route-pagina="@(Model.Paginado.PaginaActual - 1)">
+                        &laquo; Anterior
+                    </a>
+                </li>
+                @for (var i = 1; i <= Model.Paginado.TotalPaginas; i++)
+                {
+                    <li class="page-item @(i == Model.Paginado.PaginaActual ? "active" : "")">
+                        <a class="page-link"
+                           asp-action="Index"
+                           asp-route-obraId="@Model.ObraIdFiltro"
+                           asp-route-pagina="@i">
+                            @i
+                        </a>
+                    </li>
+                }
+                <li class="page-item @(!Model.Paginado.TienePaginaSiguiente ? "disabled" : "")">
+                    <a class="page-link"
+                       asp-action="Index"
+                       asp-route-obraId="@Model.ObraIdFiltro"
+                       asp-route-pagina="@(Model.Paginado.PaginaActual + 1)">
+                        Siguiente &raquo;
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+}

@@ -1,0 +1,94 @@
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background-color: #f4f6f9;
+}
+
+main.contenido-principal {
+    flex: 1;
+}
+
+.navbar-brand {
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+.card {
+    border: none;
+    border-radius: 0.5rem;
+}
+
+.card-header {
+    border-radius: 0.5rem 0.5rem 0 0 !important;
+}
+
+.documento-vencido {
+    background-color: #f8d7da !important;
+    border-left: 4px solid #dc3545;
+}
+
+.documento-vencido:hover {
+    background-color: #f1c0c5 !important;
+}
+
+.table {
+    font-size: 0.9rem;
+}
+
+.table th {
+    white-space: nowrap;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.78rem;
+    letter-spacing: 0.5px;
+}
+
+.table td {
+    vertical-align: middle;
+}
+
+.badge {
+    font-size: 0.8em;
+    padding: 0.4em 0.7em;
+}
+
+.page-link {
+    font-size: 0.85rem;
+}
+
+.filtro-card {
+    background: white;
+    border-radius: 0.5rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+
+.btn-sm {
+    font-size: 0.78rem;
+    padding: 0.3rem 0.6rem;
+}
+
+.stat-card {
+    border-radius: 0.5rem;
+    transition: transform 0.15s;
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+}
+
+footer {
+    font-size: 0.82rem;
+}
+
+.login-wrapper {
+    min-height: calc(100vh - 72px);
+    display: flex;
+    align-items: center;
+}
+
+.form-label {
+    font-weight: 500;
+    font-size: 0.88rem;
+    color: #495057;
+}

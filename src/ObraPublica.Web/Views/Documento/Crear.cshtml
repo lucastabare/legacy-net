@@ -1,0 +1,78 @@
+@model DocumentoFormViewModel
+@{
+    ViewData["Title"] = "Nuevo Documento";
+    var tiposJson = System.Text.Json.JsonSerializer.Serialize(Model.TiposConVencimiento);
+}
+
+<div class="d-flex align-items-center mb-4">
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm me-3">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+    <div>
+        <h3 class="fw-bold mb-0"><i class="bi bi-file-earmark-plus me-2"></i>Nuevo Documento</h3>
+        <small class="text-muted">Complete los datos del documento a cargar</small>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+<div class="card-body p-4">
+<form asp-action="Crear" method="post">
+    @Html.AntiForgeryToken()
+
+    <div class="row">
+        <div class="col-md-7">
+            <div class="mb-3">
+                <label asp-for="ObraId" class="form-label"></label>
+                <select asp-for="ObraId" asp-items="Model.Obras" class="form-select">
+                    <option value="">Seleccione una obra</option>
+                </select>
+                <span asp-validation-for="ObraId" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="TipoDocumentoId" class="form-label"></label>
+                <select asp-for="TipoDocumentoId" asp-items="Model.TiposDocumento" class="form-select">
+                    <option value="">Seleccione un tipo</option>
+                </select>
+                <span asp-validation-for="TipoDocumentoId" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Nombre" class="form-label"></label>
+                <input asp-for="Nombre" class="form-control" />
+                <span asp-validation-for="Nombre" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Descripcion" class="form-label"></label>
+                <textarea asp-for="Descripcion" class="form-control" rows="3"></textarea>
+            </div>
+
+            <div class="mb-3" id="contenedor-vencimiento">
+                <label asp-for="FechaVencimiento" class="form-label" id="etiqueta-vencimiento">
+                    Fecha de vencimiento
+                    <span id="indicador-requerido" class="text-danger fw-bold" style="display:none">*</span>
+                </label>
+                <input asp-for="FechaVencimiento" class="form-control" type="date" />
+                <span asp-validation-for="FechaVencimiento" class="text-danger"></span>
+            </div>
+
+            <hr class="my-4" />
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-check-lg me-1"></i> Guardar
+            </button>
+            <a asp-action="Index" class="btn btn-outline-secondary ms-2">
+                Cancelar
+            </a>
+        </div>
+    </div>
+</form>
+</div>
+</div>
+
+@section Scripts {
+    <script>
+        var tiposConVencimiento = @Html.Raw(tiposJson);
+    </script>
+    <script src="~/js/documento.js"></script>
+}
